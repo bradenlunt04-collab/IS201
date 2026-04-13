@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karesansui | Zen Garden Sim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper: #f9f4e8;
+            --ink: #2c2c2c;
+            --moss: #6b705c;
+            --sand: #e2cfb6;
+            --frame: #2b1d1a;
+            --seal-red: #b22222;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: radial-gradient(circle, #1a1a1a 0%, #050505 100%);
+            font-family: 'Noto Serif JP', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* The Wooden Box */
+        #garden-container {
+            position: relative;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.9);
+            border: 22px solid var(--frame);
+            border-image: linear-gradient(to bottom, #3e2723, #1b1110) 1;
+            background: var(--sand);
+            line-height: 0;
+        }
+
+        canvas { cursor: crosshair; touch-action: none; background: var(--sand); }
+
+        /* Traditional Paper Panel */
+        .ui-panel {
+            position: absolute;
+            top: 10px;
+            left: -300px;
+            padding: 30px;
+            background-color: var(--paper);
+            background-image: url('https://www.transparenttextures.com/patterns/handmade-paper.png');
+            border-left: 8px solid var(--moss);
+            box-shadow: 10px 10px 30px rgba(0,0,0,0.5);
+            color: var(--ink);
+            width: 180px;
+            z-index: 1000;
+            transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            line-height: 1.4;
+        }
+        
+        .ui-panel.open { left: 10px; }
+
+        h1 { 
+            font-size: 1.1rem; 
+            margin: 0 0 5px 0; 
+            letter-spacing: 5px; 
+            text-align: center; 
+            font-weight: 500;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            padding-bottom: 10px;
+        }
+        
+        h2 { font-size: 0.6rem; text-align: center; margin: 0 0 20px 0; opacity: 0.6; letter-spacing: 2px; }
+        label { font-size: 0.7rem; text-transform: uppercase; opacity: 0.8; display: block; margin-bottom: 8px; }
+
+        input[type="range"] { width: 100%; margin-bottom: 20px; accent-color: var(--moss); cursor: pointer; }
+
+        .btn-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: none;
+            border: 1px solid var(--ink);
+            color: var(--ink);
+            cursor: pointer;
+            font-family: 'Noto Serif JP', serif;
+            font-size: 0.75rem;
+            transition: all 0.3s;
+        }
+
+        button:hover { background: var(--ink); color: var(--paper); }
+
+        /* Navigation Seals */
+        .nav-seals {
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .seal-link {
+            text-decoration: none;
+            color: var(--seal-red);
+            border: 2px solid var(--seal-red);
+            padding: 5px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            transition: transform 0.2s, background 0.2s;
+            line-height: 1.1;
+        }
+
+        .seal-link:hover {
+            transform: scale(1.1) rotate(-3deg);
+            background: rgba(178, 34, 34, 0.05);
+        }
+
+        .hint { 
+            font-size: 0.6rem; 
+            margin-top: 20px; 
+            opacity: 0.5; 
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        /* Menu Toggle Tab */
+        .ui-tab {
+            position: absolute;
+            top: 40px;
+            left: 0;
+            background: var(--moss);
+            color: white;
+            padding: 15px 8px;
+            writing-mode: vertical-rl;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            z-index: 1001;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+            transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+
+        .ui-tab.panel-open {
+            left: 248px;
+            border-radius: 8px 0 0 8px;
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="garden-container">
+        <div class="ui-tab" id="menuToggle">MENU</div>
+        
+        <div class="ui-panel" id="sidePanel">
+            <h1>枯山水</h1>
+            <h2>KARESANSUI</h2>
+            
+            <label>Rake Width</label>
+            <input type="range" id="rakeTines" min="2" max="10" value="5">
+            
+            <label>Gully Depth</label>
+            <input type="range" id="rakeDepth" min="1" max="10" value="4">
+            
+            <div class="btn-group">
+                <button id="clearRake">Level Sand</button>
+                <button id="clearStones">Remove Stones</button>
+            </div>
+
+            <div class="nav-seals">
+                <a href="index.html" class="seal-link">HOME<br>目次</a>
+                <a href="scratch.html" class="seal-link">BACK<br>戻る</a>
+            </div>
+            
+            <div class="hint">
+                Space: Place stone.<br>
+                Drag: Rake sand.
+            </div>
+        </div>
+
+        <canvas id="zenCanvas"></canvas>
+    </div>
+
+<script>
+    const canvas = document.getElementById('zenCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const sandBuffer = document.createElement('canvas');
+    const bCtx = sandBuffer.getContext('2d', { alpha: false });
+
+    const menuToggle = document.getElementById('menuToggle');
+    const sidePanel = document.getElementById('sidePanel');
+    const tinesInput = document.getElementById('rakeTines');
+    const depthInput = document.getElementById('rakeDepth');
+
+    let width, height;
+    let isDrawing = false;
+    let [lastX, lastY] = [0, 0];
+    let [mouseX, mouseY] = [0, 0];
+    let spacePressed = false;
+    let stones = [];
+
+    menuToggle.addEventListener('click', () => {
+        sidePanel.classList.toggle('open');
+        menuToggle.classList.toggle('panel-open');
+    });
+
+    function resize() {
+        width = window.innerWidth * 0.75;
+        height = window.innerHeight * 0.8;
+        canvas.width = sandBuffer.width = width;
+        canvas.height = sandBuffer.height = height;
+        initSand();
+        render();
+    }
+
+    function initSand() {
+        bCtx.fillStyle = '#e2cfb6';
+        bCtx.fillRect(0, 0, width, height);
+        for (let i = 0; i < 25000; i++) {
+            bCtx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.06)';
+            bCtx.fillRect(Math.random() * width, Math.random() * height, 1, 1);
+        }
+    }
+
+    function drawRakeLine(x1, y1, x2, y2) {
+        const tines = parseInt(tinesInput.value);
+        const opacity = parseInt(depthInput.value) / 45;
+        const spacing = 11;
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        
+        bCtx.save();
+        for (let d = 0; d <= dist; d += 0.5) {
+            const cx = x1 + (Math.cos(angle) * d);
+            const cy = y1 + (Math.sin(angle) * d);
+            for (let i = -(tines / 2); i < tines / 2; i++) {
+                const ox = Math.cos(angle + Math.PI/2) * (i * spacing);
+                const oy = Math.sin(angle + Math.PI/2) * (i * spacing);
+                bCtx.fillStyle = `rgba(0,0,0,${opacity})`;
+                bCtx.beginPath();
+                bCtx.arc(cx + ox, cy + oy, 2.5, 0, Math.PI*2);
+                bCtx.fill();
+                bCtx.fillStyle = `rgba(255,255,255,${opacity/1.8})`;
+                bCtx.beginPath();
+                bCtx.arc(cx + ox - 1, cy + oy - 1, 1, 0, Math.PI*2);
+                bCtx.fill();
+            }
+        }
+        bCtx.restore();
+    }
+
+    function placeStone(x, y) {
+        stones.push({
+            x, y,
+            size: 18 + Math.random() * 22,
+            rot: Math.random() * Math.PI * 2,
+            pts: Array.from({length: 9}, () => Math.random() * 12 - 6)
+        });
+    }
+
+    function render() {
+        ctx.drawImage(sandBuffer, 0, 0);
+        stones.forEach(s => {
+            ctx.save();
+            ctx.translate(s.x, s.y);
+            ctx.rotate(s.rot);
+            const gM = ctx.createRadialGradient(0, 0, s.size*0.3, 0, 0, s.size * 2.2);
+            gM.addColorStop(0, 'rgba(0,0,0,0.4)');
+            gM.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = gM;
+            ctx.fillRect(-s.size*3, -s.size*3, s.size*6, s.size*6);
+            ctx.beginPath();
+            const gS = ctx.createRadialGradient(-s.size/3, -s.size/3, 0, 0, 0, s.size);
+            gS.addColorStop(0, '#999');
+            gS.addColorStop(1, '#222');
+            ctx.fillStyle = gS;
+            for(let i=0; i<9; i++){
+                const a = (i/9)*Math.PI*2;
+                const r = s.size + s.pts[i];
+                const px = Math.cos(a)*r;
+                const py = Math.sin(a)*r;
+                if(i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        });
+    }
+
+    function loop() { render(); requestAnimationFrame(loop); }
+
+    canvas.addEventListener('mousedown', (e) => { isDrawing = true; [lastX, lastY] = [e.offsetX, e.offsetY]; });
+    window.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mouseX = e.clientX - rect.left;
+        mouseY = e.clientY - rect.top;
+        if (isDrawing) { drawRakeLine(lastX, lastY, mouseX, mouseY); [lastX, lastY] = [mouseX, mouseY]; }
+    });
+    window.addEventListener('mouseup', () => isDrawing = false);
+    window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !spacePressed) { e.preventDefault(); spacePressed = true; placeStone(mouseX, mouseY); } });
+    window.addEventListener('keyup', (e) => { if (e.code === 'Space') spacePressed = false; });
+    
+    document.getElementById('clearRake').addEventListener('click', () => { initSand(); });
+    document.getElementById('clearStones').addEventListener('click', () => { stones = []; });
+
+    window.addEventListener('resize', resize);
+    resize();
+    loop(); 
+</script>
+</body>
+</html>

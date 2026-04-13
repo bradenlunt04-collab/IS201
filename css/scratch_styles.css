@@ -1,0 +1,89 @@
+/* 1. Setup the basic page flow */
+body {
+    background-color: #ffffff;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* Ensures footer stays at bottom on short pages */
+}
+
+/* 2. Header - Keeps your 100px height but lets content flow naturally */
+.header {
+    height: 100px;
+    border-bottom: solid 1px #555555;
+    display: flex;
+    align-items: center;    /* Vertically centers logo/nav */
+    justify-content: space-between; /* Logo left, Nav right */
+    padding: 0 15px;
+    flex-shrink: 0;         /* Prevents header from squishing */
+}
+
+/* 3. The Wrapper for the 3-column layout */
+.main-container {
+    display: flex;          /* This puts Left, Main, and Right side-by-side */
+    flex: 1;                /* This grows to fill all vertical space */
+}
+
+/* 4. Column Adjustments (No more 'top' or 'bottom' offsets) */
+.left-menu {
+    width: 160px;
+    border-right: solid 1px #555555;
+    padding: 10px;
+    flex-shrink: 0;
+}
+
+.main-body {
+    flex: 1;                /* Takes up all remaining middle space */
+    padding: 20px;
+    min-width: 0;           /* Prevents text from pushing past screen width */
+}
+
+.right-menu {
+    width: 180px;
+    border-left: solid 1px #555555;
+    padding: 10px;
+    flex-shrink: 0;
+}
+
+/* 5. Footer - No longer 'fixed', so it moves with the page */
+.footer {
+    height: 40px;
+    font-size: 8px;
+    color: #999999;
+    text-align: center;
+    border-top: solid 1px #eeeeee;
+    padding-top: 10px;
+    flex-shrink: 0;
+}
+
+.subheader {
+    float: right;;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.resume-header {
+    font-size: 30px;
+    font-weight: bold;
+    color: rgb(0, 0, 180);
+    margin-bottom: 10px;
+}
+
+.menu-header {
+    font-size: 20px;
+    font-weight: bold;
+    color: rgb(0, 0, 180);
+    margin-bottom: 10px;
+}
+
+.videosubheader {
+    font-size: 15px;
+    font-style: italic;
+    color: rgb(0, 0, 180);
+    text-align: left;
+}
