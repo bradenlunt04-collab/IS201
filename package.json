@@ -1,0 +1,27 @@
+{
+  "name": "workspace",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "onet:process": "node scripts/process-onet.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bradenlunt04-collab/IS201.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/bradenlunt04-collab/IS201/issues"
+  },
+  "homepage": "https://github.com/bradenlunt04-collab/IS201#readme",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "csv-parse": "^6.2.1",
+    "dotenv": "^17.4.2",
+    "openai": "^6.36.0"
+  }
+}
